@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mia's time machine</title>
+<meta name="claude:search" content="An interactive English speaking game about past tenses. It starts with an irregular verbs warm-up where two players build a funny story sentence by sentence or tell about their week using verb cards. Then a lever compares photos of a girl's life at age 5 and now, players take turns asking each other 'Did you use to' questions, and a deadpan meme-style Grandma Lena is interviewed with reaction buttons. Soft pastel look, like a small language-learning mini game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito:wght@500;700;800&family=Anton&display=swap" rel="stylesheet">
+<style>
+:root{ /* layout: one centred column, big picture stage first, controls under it */
+  --bg:#FBF1EC; --paper:#FFF9F5; --ink:#4A3A3C; --muted:#7A6567;
+  --rose:#EBB1BB; --rose-soft:#F6D3D8; --rose-deep:#A94F63;
+  --sage:#B7CDB4; --sage-soft:#D3E3D0; --sage-deep:#42694A; --sand:#EADCCB;
+  --display:'DM Serif Display',Georgia,serif; --body:'Nunito',system-ui,sans-serif; color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 1.0625rem/1.5 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,p{margin:0}
+:focus-visible{outline:3px solid var(--rose-deep);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+.top{display:grid;gap:10px;margin-bottom:22px}
+.kicker{font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;color:var(--rose-deep)}
+.top h1{font:italic 400 clamp(3.4rem,15vw,6rem)/.95 var(--display)}
+.top h1 em{font-style:italic;padding:0 .12em;background:linear-gradient(transparent 60%,var(--rose) 60% 88%,transparent 88%)}
+.lede{color:var(--muted);max-width:34ch}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+@media(min-width:620px){.tabs{grid-template-columns:repeat(4,1fr)}}
+.tab{border:2px solid var(--sand);background:var(--paper);border-radius:16px;padding:10px 12px;text-align:left;font-weight:800;line-height:1.2;transition:background .2s,border-color .2s}
+.tab small{display:block;font-weight:700;color:var(--muted);font-size:.78rem}
+.tab[aria-selected="true"]{background:var(--rose-deep);border-color:var(--rose-deep);color:#fff}
+.tab[aria-selected="true"] small{color:#fff}
+.panel{display:grid;gap:16px}
+.panel[hidden]{display:none}
+.panel h2{font:400 2rem/1.1 var(--display)}
+.task{color:var(--muted);max-width:52ch}
+.btn{background:var(--rose-deep);color:#fff;border:0;border-radius:999px;padding:.7em 1.4em;font-weight:800;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hud{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:700;color:var(--muted)}
+.hud b{color:var(--ink);font-variant-numeric:tabular-nums}
+.small{color:var(--muted)}
+</style>
+
+<header class="top">
+  <p class="kicker">Mia's time machine</p>
+  <h1><em>used to</em></h1>
+  <p class="lede">Warm up with irregular verbs. Then travel back with Mia to when she was 5.</p>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Games">
+    <button class="tab" role="tab" id="t-verbs" data-tab="verbs" aria-controls="p-verbs">1. Warm-up<small>irregular verbs</small></button>
+    <button class="tab" role="tab" id="t-then-now" data-tab="then-now" aria-controls="p-then-now">2. Then and now<small>pull the lever</small></button>
+    <button class="tab" role="tab" id="t-guess" data-tab="guess" aria-controls="p-guess">3. Did you use to…?<small>ask each other</small></button>
+    <button class="tab" role="tab" id="t-grandma" data-tab="grandma" aria-controls="p-grandma">4. Grandma Lena<small>TikTok interview</small></button>
+  </div>
+</header>
+
+<!-- 0. IRREGULAR VERBS -->
+<style>
+.vst{background:var(--paper);border-left:6px solid var(--rose);border-radius:12px;padding:12px 16px;display:grid;gap:4px}
+.vq{font:italic 400 1.5rem/1.25 var(--display)}
+.vcard{background:var(--paper);border:2px solid var(--sand);border-radius:28px;padding:20px 16px;display:grid;gap:10px;justify-items:center;text-align:center}
+.vturn{font-weight:800;color:var(--rose-deep);letter-spacing:.04em}
+.vem{font-size:4rem;line-height:1.1}
+.vb{font:400 2.6rem/1 var(--display)}
+.vp{font:italic 400 2rem/1 var(--display);color:var(--sage-deep)}
+.vsay{max-width:30ch}
+.vteach{background:var(--sage-soft);border-radius:12px;padding:8px 14px}
+.days{display:flex;flex-wrap:wrap;gap:8px}
+.chipb.done{background:var(--sage-soft);border-color:var(--sage-deep)}
+</style>
+<section class="panel" id="p-verbs" role="tabpanel" aria-labelledby="t-verbs" hidden>
+  <h2>Warm-up: irregular verbs</h2>
+  <p class="task" id="vTask"></p>
+  <div class="seg" role="group" aria-label="Game"><button id="vStory" aria-pressed="true">Story chain</button><button id="vWeek" aria-pressed="false">My week</button></div>
+  <div class="panel" id="vBody"></div>
+</section>
+
+<!-- 1. THEN AND NOW -->
+<style>
+.stage{position:relative;width:100%;max-width:480px;margin:0 auto;aspect-ratio:1277/1449;border-radius:28px;overflow:hidden;border:2px solid var(--sand);background:var(--sand)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stage .chip{position:absolute;left:14px;background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 14px;font-weight:800;font-size:.9rem;box-shadow:0 1px 6px rgba(74,58,60,.18)}
+.stage .age{top:14px}
+.stage .lab{bottom:14px;font:400 1.35rem/1.2 var(--display)}
+.lever{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;font-weight:800}
+.lever input{width:100%;height:36px;accent-color:var(--rose-deep)}
+.frame{background:var(--paper);border:2px dashed var(--rose);border-radius:20px;padding:16px 18px;font-size:1.2rem}
+.frame b{color:var(--rose-deep)}
+.blank{display:inline-block;min-width:5ch;border-bottom:2px solid var(--ink)}
+.blank.filled{border-bottom-color:transparent;font-weight:800;color:var(--sage-deep)}
+.pager{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+</style>
+<section class="panel" id="p-then-now" role="tabpanel" aria-labelledby="t-then-now">
+  <h2>Then and now</h2>
+  <p class="task">Pull the lever from then to now. Look at the two pictures. Say what Mia used to do and what she does now.</p>
+  <div class="stage" id="stage">
+    <img id="imgThen" alt="">
+    <img id="imgNow" alt="">
+    <span class="chip age" id="ageChip">age 5</span>
+    <span class="chip lab" id="labChip"></span>
+  </div>
+  <label class="lever"><span>then</span><input type="range" id="lever" min="0" max="100" value="0" aria-label="Time lever, from then to now"><span>now</span></label>
+  <p class="frame">Mia <b>used to</b> <span class="blank" id="fThen"></span>. Now she <span class="blank" id="fNow"></span>.</p>
+  <div class="row"><button class="btn" id="showS">Show the sentence</button></div>
+  <div class="pager"><button class="btn ghost" id="prevP">Back</button><span id="pc" aria-live="polite">1 / 6</span><button class="btn" id="nextP">Next picture</button></div>
+</section>
+
+<!-- 2. HIDDEN CHILDHOOD -->
+<style>
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;width:max-content;max-width:100%}
+.seg button{background:transparent;border:0;padding:.5em 1.1em;font-weight:800}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:520px){.grid{grid-template-columns:repeat(4,1fr)}}
+.tile{position:relative;aspect-ratio:1;display:grid;place-items:center;align-content:center;background:var(--paper);border:2px solid var(--sand);border-radius:20px;padding:4px;transition:transform .15s,background .2s}
+.tile:hover{transform:translateY(-2px)}
+.tile .te{font-size:clamp(2rem,9vw,2.8rem);line-height:1.1}
+.tile .tn{font-weight:800;font-size:.82rem;text-align:center;line-height:1.15}
+.tile.sel{border-color:var(--rose-deep);background:var(--rose-soft)}
+.tile.s1{background:var(--sage-soft);border-color:var(--sage-deep)}
+.tile.s2{opacity:.55;filter:grayscale(.7)}
+.tile.s3{border-style:dashed;border-color:var(--rose-deep)}
+.tile .mark{position:absolute;top:6px;right:9px;font-weight:800}
+.tile.s1 .mark{color:var(--sage-deep)}
+.ask{background:var(--paper);border:2px solid var(--sand);border-radius:24px;padding:18px;display:grid;gap:12px;min-height:128px;align-content:center}
+.qq{font:400 1.55rem/1.2 var(--display)}
+.ans{font-size:1.15rem}
+.ans.yes b{color:var(--sage-deep)}
+.ans.no b{color:var(--rose-deep)}
+.mine{margin:0;padding-left:1.2em;display:grid;gap:2px}
+</style>
+<section class="panel" id="p-guess" role="tabpanel" aria-labelledby="t-guess" hidden>
+  <h2>Did you use to…?</h2>
+  <p class="task">Take turns. Choose a picture and ask the other person: <b>Did you use to…?</b> The other person answers about their own childhood.</p>
+  <p class="hud" id="gHud"></p>
+  <div class="grid" id="tiles"></div>
+  <div class="ask" id="ask" aria-live="polite"></div>
+</section>
+
+<!-- 3. GRANDMA LENA -->
+<style>
+.gstage{position:relative;width:100%;max-width:460px;margin:0 auto;aspect-ratio:3/4;border-radius:28px;overflow:hidden;border:2px solid var(--sand);background:#222}
+.gstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.live{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:6px;background:#C2253F;color:#fff;border-radius:8px;padding:3px 10px;font-weight:800;font-size:.85rem;letter-spacing:.06em}
+.live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.who{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:3px 12px;font-weight:800;font-size:.85rem}
+.cap{position:absolute;left:10px;right:10px;bottom:16px;text-align:center;color:#fff;font:400 clamp(1.8rem,9vw,2.6rem)/1.05 Anton,Impact,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.01em;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 3px 6px rgba(0,0,0,.6)}
+.reacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.react{border:2px solid var(--ink);background:transparent;border-radius:999px;padding:.5em 1em;font-weight:800;transition:background .2s}
+.react:hover{background:var(--rose-soft)}
+.react[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chipb{border:2px solid var(--sand);background:var(--paper);border-radius:999px;padding:.45em 1.1em;font-weight:800}
+.chipb[aria-pressed="true"]{background:var(--rose-deep);border-color:var(--rose-deep);color:#fff}
+.hints{margin:0;padding-left:1.2em;display:grid;gap:8px}
+.hints li{font:400 1.35rem/1.25 var(--display)}
+.ideas{display:flex;flex-wrap:wrap;gap:8px}
+.idea{background:var(--sage-soft);border-radius:12px;padding:.4em .9em;font-weight:800;color:var(--sage-deep)}
+</style>
+<section class="panel" id="p-grandma" role="tabpanel" aria-labelledby="t-grandma" hidden>
+  <h2>Interview with Grandma</h2>
+  <p class="task" id="grTask"></p>
+  <div class="gstage" id="grStage">
+    <img id="grImg" src="img/g-deadpan.jpg" alt="Grandma Lena looks at the camera with no expression">
+    <span class="live"><i></i>LIVE</span>
+    <span class="who">Grandma Lena</span>
+    <span class="cap" id="grCap">Ask me anything</span>
+  </div>
+  <div class="reacts" id="reacts">
+    <button class="react" data-r="really" aria-pressed="false">Really?!</button>
+    <button class="react" data-r="noway" aria-pressed="false">No way!</button>
+    <button class="react" data-r="haha" aria-pressed="false">Ha ha!</button>
+    <button class="react" data-r="day" aria-pressed="false">Back in my day…</button>
+    <button class="react" data-r="story" aria-pressed="false">Grandma’s story</button>
+  </div>
+  <div class="seg" role="group" aria-label="Role"><button id="grAsk" aria-pressed="true">Interview Grandma</button><button id="grBe" aria-pressed="false">Be Grandma</button></div>
+  <div class="chips" id="grTopics"></div>
+  <div class="ask" id="grHint"></div>
+</section>
+
+</main>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+/* ---------- tabs ---------- */
+var TABS=['verbs','then-now','guess','grandma'];
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function showTab(id){
+  if(TABS.indexOf(id)<0)id='verbs';
+  TABS.forEach(function(t){
+    $('#p-'+t).hidden=(t!==id);
+    $('#t-'+t).setAttribute('aria-selected',t===id?'true':'false');
+  });
+  try{speechSynthesis.cancel()}catch(e){}
+}
+$('#tabs').addEventListener('click',function(e){
+  var b=e.target.closest('.tab');if(!b)return;
+  location.hash=b.dataset.tab;showTab(b.dataset.tab);
+});
+window.addEventListener('hashchange',function(){showTab(location.hash.slice(1))});
+
+/* ---------- 0. irregular verbs ---------- */
+var VB=[
+ {b:'go',p:'went',e:'🚌',q:'Where did you go?'},
+ {b:'come',p:'came',e:'🏠',q:'Who came to your house?'},
+ {b:'give',p:'gave',e:'🎁',q:'What did you give?'},
+ {b:'have',p:'had',e:'🍽️',q:'What did you have for dinner?'},
+ {b:'get',p:'got',e:'📦',q:'What did you get?'},
+ {b:'buy',p:'bought',e:'🛍️',q:'What did you buy?'},
+ {b:'see',p:'saw',e:'👀',q:'Who or what did you see?'},
+ {b:'eat',p:'ate',e:'🍕',q:'What did you eat?'},
+ {b:'make',p:'made',e:'🍳',q:'What did you make?'},
+ {b:'think',p:'thought',e:'💭',q:'What did you think about it?'},
+ {b:'can',p:'could',e:'💪',q:'What could you do?'},
+ {b:'be',p:'was / were',e:'🎉',q:'Where were you?'},
+ {b:'take',p:'took',e:'📸',q:'What did you take?'},
+ {b:'say',p:'said',e:'💬',q:'What did you say?'},
+ {b:'write',p:'wrote',e:'✍️',q:'What did you write?'},
+ {b:'drink',p:'drank',e:'🥤',q:'What did you drink?'},
+ {b:'meet',p:'met',e:'🤝',q:'Who did you meet?'},
+ {b:'lose',p:'lost',e:'🔑',q:'What did you lose?'},
+ {b:'find',p:'found',e:'🔍',q:'What did you find?'},
+ {b:'know',p:'knew',e:'🧠',q:'Did you know the answer?'}
+];
+var STARTS=[
+ 'The day before yesterday, our teacher came to school riding a cow.',
+ 'Last night, I woke up and saw a giant duck in my kitchen.',
+ 'This morning, our bus drove to the wrong city and nobody noticed.',
+ 'Last Friday, our school gave everybody free pizza and nobody knew why.',
+ 'Yesterday, the internet disappeared in the whole country.',
+ 'Two days ago, I found a secret door under our school.',
+ 'Last week, we got a new classmate, and he was a robot.',
+ 'On Sunday, I went to the supermarket and met my favourite singer.',
+ 'A week ago, my phone started talking and told me a secret.',
+ 'Yesterday, our director said that everybody had to come to school in costumes.',
+ 'Last Monday, our teacher forgot her own name.',
+ 'The day before yesterday, a famous actor came to our school and took my sandwich.'
+];
+var DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+var vmode='story',deck=[],cur=null,shown=false,vTurn=0,vN=0,vStart=0,vDay=-1,vDone=[];
+function vDraw(){if(!deck.length)deck=shuffle(VB);cur=deck.pop();shown=false}
+function vReset(){deck=shuffle(VB);cur=null;shown=false;vTurn=0;vN=0;vStart=Math.floor(Math.random()*STARTS.length);vDay=-1;vDone=[];vRender()}
+function vCard(label,extra){
+  return '<div class="vcard"><p class="vturn">'+label+'</p><div class="vem">'+cur.e+'</div><p class="vb">'+cur.b+'</p>'
+    +(shown?'<p class="vp">'+cur.p+'</p>':'<button class="btn ghost" data-v="check">Check the past form</button>')+extra+'</div>';
+}
+function vRender(){
+  $('#vStory').setAttribute('aria-pressed',vmode==='story');$('#vWeek').setAttribute('aria-pressed',vmode==='week');
+  $('#vTask').textContent=vmode==='story'
+    ?'Build a story together. Take turns. When a verb comes, say the next sentence of the story with that verb in the past. Then check your form.'
+    :'Tell your week. Choose a day and say a sentence with the verb in the past. It can be true or made up, you choose!';
+  var h='';
+  if(vmode==='story'){
+    h+='<div class="vst"><p class="small">The story starts:</p><p class="vq">“'+STARTS[vStart]+'”</p></div>';
+    if(vN>=10){
+      h+='<div class="vcard"><p class="vb">The end!</p><p class="small">Which sentence was the funniest? Say how the story ends: “And then…”</p><div class="row"><button class="btn" data-v="newstory">New story</button></div></div>';
+    }else{
+      if(!cur)vDraw();
+      h+=vCard(PLAYERS[vTurn]+'’s turn · sentence '+(vN+1)+' / 10','<p class="small">Continue the story with this verb. Say who, where or why.</p><div class="row"><button class="btn" data-v="done">I said it, next</button><button class="btn ghost" data-v="swap">Another verb</button></div>');
+    }
+  }else{
+    h+='<div class="days">'+DAYS.map(function(d,i){return '<button class="chipb'+(vDone.indexOf(i)>=0?' done':'')+'" data-d="'+i+'" aria-pressed="'+(i===vDay)+'">'+d.slice(0,3)+'</button>'}).join('')+'</div>';
+    if(vDone.length===7){
+      h+='<div class="vcard"><p class="vb">Week done!</p><p class="small">Which day was the best? Why? Now tell the whole week again, fast.</p><div class="row"><button class="btn" data-v="weekreset">Play again</button></div></div>';
+    }else if(vDay<0){
+      h+='<p class="small">Choose a day.</p>';
+    }else{
+      if(!cur)vDraw();
+      h+=vCard(DAYS[vDay],'<p class="vsay">On '+DAYS[vDay]+' I … Say a sentence. True or made up, you choose!</p>'+(shown?'<p class="vteach"><b>Teacher asks:</b> '+cur.q+'</p>':'')+'<div class="row"><button class="btn" data-v="dayok">Day done</button><button class="btn ghost" data-v="swap">Another verb</button></div>');
+    }
+  }
+  $('#vBody').innerHTML=h;
+}
+$('#vBody').addEventListener('click',function(e){
+  var d=e.target.closest('[data-d]');
+  if(d){vDay=+d.dataset.d;cur=null;shown=false;vRender();return}
+  var b=e.target.closest('[data-v]');if(!b)return;
+  var a=b.dataset.v;
+  if(a==='check'){shown=true}
+  else if(a==='swap'){vDraw()}
+  else if(a==='done'){vN++;vTurn=1-vTurn;vDraw()}
+  else if(a==='newstory'){vN=0;vTurn=0;vStart=(vStart+1+Math.floor(Math.random()*(STARTS.length-1)))%STARTS.length;vDraw()}
+  else if(a==='dayok'){if(vDone.indexOf(vDay)<0)vDone.push(vDay);vDay=-1;cur=null;shown=false}
+  else if(a==='weekreset'){vDone=[];vDay=-1;cur=null;shown=false}
+  vRender();
+});
+$('#vStory').addEventListener('click',function(){vmode='story';cur=null;shown=false;vRender()});
+$('#vWeek').addEventListener('click',function(){vmode='week';cur=null;shown=false;vRender()});
+
+/* ---------- 1. then and now ---------- */
+var PAIRS=[
+ {img:'p1',tl:'teddy bear',nl:'headphones',tp:'sleep with a teddy bear',np:'listens to music with headphones',alt:'a girl hugging a teddy bear in bed, and a girl with headphones and a phone on the same bed'},
+ {img:'p2',tl:'cartoons on TV',nl:'filming a video',tp:'watch cartoons on TV',np:'makes TikTok videos',alt:'a girl watching cartoons on the sofa, and a girl filming a video with a phone and a ring light'},
+ {img:'p3',tl:'juice box',nl:'iced coffee',tp:'drink juice',np:'drinks iced coffee',alt:'a juice box with a straw, and a glass of iced coffee on the same table'},
+ {img:'p4',tl:'dress and sandals',nl:'hoodie and sneakers',tp:'wear dresses',np:'wears a hoodie and sneakers',alt:'a pink dress and sandals, and a beige hoodie and white sneakers by the same chair'},
+ {img:'p5',tl:'toy phone',nl:'smartphone',tp:'play with a toy phone',np:'has a smartphone',alt:'a child playing with a pink toy phone, and a hand holding a smartphone'},
+ {img:'p6',tl:'scooter',nl:'shopping bags',tp:'ride a scooter',np:'goes shopping',alt:'a small scooter by a front door, and a girl with shopping bags at the same door'}
+];
+var pi=0;
+PAIRS.forEach(function(p){['then','now'].forEach(function(s){var i=new Image();i.src='img/'+p.img+'-'+s+'.jpg'})});
+function applyLever(){
+  var t=$('#lever').value/100,p=PAIRS[pi];
+  var k=Math.min(1,Math.max(0,(t-.3)/.4));
+  $('#imgNow').style.opacity=k;
+  $('#ageChip').textContent=t<.5?'age 5':'now, age 12';
+  $('#labChip').textContent=t<.5?p.tl:p.nl;
+}
+function renderPair(){
+  var p=PAIRS[pi];
+  $('#imgThen').src='img/'+p.img+'-then.jpg';$('#imgNow').src='img/'+p.img+'-now.jpg';
+  $('#imgThen').alt='Mia at age 5: '+p.alt;$('#imgNow').alt='Mia now: '+p.alt;
+  ['#fThen','#fNow'].forEach(function(s){$(s).textContent='';$(s).classList.remove('filled')});
+  $('#pc').textContent=(pi+1)+' / '+PAIRS.length;
+  $('#lever').value=0;applyLever();
+}
+function sentence(){var p=PAIRS[pi];return 'Mia used to '+p.tp+'. Now she '+p.np+'.'}
+$('#lever').addEventListener('input',applyLever);
+$('#showS').addEventListener('click',function(){
+  var p=PAIRS[pi];
+  $('#fThen').textContent=p.tp;$('#fNow').textContent=p.np;
+  $('#fThen').classList.add('filled');$('#fNow').classList.add('filled');
+});
+$('#nextP').addEventListener('click',function(){pi=(pi+1)%PAIRS.length;renderPair()});
+$('#prevP').addEventListener('click',function(){pi=(pi+PAIRS.length-1)%PAIRS.length;renderPair()});
+
+/* ---------- 2. did you use to ---------- */
+var TILES=[
+ {e:'📞',n:'toy phone',q:'have a toy phone',a:'have a toy phone'},
+ {e:'🧸',n:'teddy bear',q:'play with a teddy bear',a:'play with a teddy bear'},
+ {e:'📺',n:'cartoons',q:'watch cartoons',a:'watch cartoons'},
+ {e:'🧃',n:'juice',q:'drink juice',a:'drink juice'},
+ {e:'🎀',n:'hair bows',q:'wear bows in your hair',a:'wear bows in my hair'},
+ {e:'🛴',n:'scooter',q:'ride a scooter',a:'ride a scooter'},
+ {e:'🥝',n:'kiwi',q:'eat kiwi',a:'eat kiwi'},
+ {e:'📖',n:'picture books',q:'read picture books',a:'read picture books'},
+ {e:'🩰',n:'ballet',q:'go to ballet',a:'go to ballet'},
+ {e:'⭐',n:'stickers',q:'collect stickers',a:'collect stickers'},
+ {e:'🍭',n:'lollipops',q:'eat lollipops',a:'eat lollipops'},
+ {e:'🚲',n:'bike',q:'ride a bike',a:'ride a bike'}
+];
+var PLAYERS=['Student','Teacher'];
+var st=[],who=[],sel=-1,turn=0,last='';
+function gReset(){
+  st=TILES.map(function(){return 0});who=TILES.map(function(){return ''});sel=-1;turn=0;last='';gRender();
+}
+function gRender(){
+  var asker=PLAYERS[turn],ans=PLAYERS[1-turn];
+  var leftN=st.filter(function(v){return v===0}).length,done=leftN===0;
+  var h='';
+  TILES.forEach(function(t,i){
+    var mark=st[i]?who[i].charAt(0)+(st[i]===1?' ✓':' ✗'):'';
+    h+='<button class="tile s'+st[i]+(i===sel?' sel':'')+'" data-i="'+i+'"'+(st[i]!==0||done?' disabled':'')+'><span class="mark">'+mark+'</span><span class="te">'+t.e+'</span><span class="tn">'+t.n+'</span></button>';
+  });
+  $('#tiles').innerHTML=h;
+  $('#gHud').innerHTML=done?'All pictures used':'Turn: <b>'+asker+' asks</b> &nbsp; Pictures left <b>'+leftN+'</b>';
+  var a='';
+  if(done){
+    a='<div class="lists">';
+    PLAYERS.forEach(function(p){
+      var lines=[];
+      TILES.forEach(function(t,i){
+        if(who[i]!==p)return;
+        lines.push(st[i]===1?'I used to '+t.a+'.':'I didn’t use to '+t.a+'.');
+      });
+      a+='<div><p class="small"><b>'+p+'</b></p><ul class="mine">'+lines.map(function(l){return '<li>'+l+'</li>'}).join('')+'</ul></div>';
+    });
+    a+='</div><p class="qq">Same or different?</p><p class="small">Find one thing that is the same. Say: “We both used to …”</p><div class="row"><button class="btn" data-act="again">Play again</button></div>';
+  }else if(sel>=0){
+    a='<p class="small">'+asker+' asks '+ans+':</p><p class="qq">Did you use to '+TILES[sel].q+'?</p><p class="small">'+ans+' answers:</p><div class="row"><button class="btn" data-act="yes">Yes, I did</button><button class="btn ghost" data-act="no">No, I didn’t</button></div>';
+  }else{
+    a=last+'<p class="small">'+asker+', choose a picture and ask '+ans+'.</p>';
+  }
+  $('#ask').innerHTML=a;
+}
+$('#tiles').addEventListener('click',function(e){
+  var b=e.target.closest('.tile');if(!b)return;
+  sel=+b.dataset.i;last='';gRender();
+});
+$('#ask').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var act=b.dataset.act;
+  if(act==='again'){gReset();return}
+  if((act==='yes'||act==='no')&&sel>=0){
+    var t=TILES[sel],yes=act==='yes',asker=PLAYERS[turn],ans=PLAYERS[1-turn];
+    st[sel]=yes?1:2;who[sel]=ans;
+    last='<p class="small">'+ans+' says:</p>'+(yes
+      ?'<p class="ans yes"><b>Yes, I did.</b> I used to '+t.a+'.</p>'
+      :'<p class="ans no"><b>No, I didn’t.</b> I didn’t use to '+t.a+'.</p>')
+      +'<p class="small">'+asker+' asks one more: '+(yes?'“When did you stop?”':'“What did you use to do instead?”')+'</p>';
+    sel=-1;turn=1-turn;gRender();
+  }
+});
+
+/* ---------- 3. grandma lena ---------- */
+var REACT={
+ start:{img:'g-deadpan',cap:'Ask me anything',alt:'Grandma Lena looks at the camera with no expression'},
+ really:{img:'g-deadpan',cap:'Really?!',alt:'Grandma Lena stares at the camera, unimpressed'},
+ noway:{img:'g-noway',cap:'No way!',alt:'Grandma Lena in a winter street squints suspiciously'},
+ haha:{img:'g-haha',cap:'Ha ha!',alt:'Grandma Lena laughs and wipes a tear'},
+ day:{img:'g-day',cap:'Back in my day…',alt:'Grandma Lena raises one finger to give advice'},
+ story:{img:'g-story',cap:'I used to climb the gate!',alt:'A grandma in a green coat and slippers climbs a tall gate'}
+};
+var GT=[
+ {k:'Phone',q:['Did you use to have a phone?','Did you use to write letters?','How did you use to call your friends?'],a:['a phone on the wall','one phone for the whole street','a letter every week']},
+ {k:'Food',q:['What did you use to eat for breakfast?','Did you use to eat pizza?','What did you use to drink?'],a:['potatoes every day','bread with sugar','soup from a big pot']},
+ {k:'School',q:['How did you use to go to school?','Did you use to have homework?','What did you use to carry?'],a:['walk five kilometres','a goat on the way','a heavy bag']},
+ {k:'Clothes',q:['What did you use to wear?','Did you use to wear jeans?','Did you use to wear a hat?'],a:['a long dress','a big woollen hat','no jeans']},
+ {k:'Free time',q:['What did you use to do after school?','Did you use to watch TV?','Did you use to have a hobby?'],a:['play in the yard','read by a candle','climb the gate']},
+ {k:'Home',q:['Did you use to live in a big house?','Did you use to have a TV?','Did you use to have a pet?'],a:['a small flat','a TV with two channels','a big family in one room']}
+];
+var grm='ask',grt=-1;
+function grShow(key){
+  var r=REACT[key];
+  $('#grImg').src='img/'+r.img+'.jpg';$('#grImg').alt=r.alt;$('#grCap').textContent=r.cap;
+  $$('#reacts .react').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.r===key?'true':'false')});
+}
+function grRender(){
+  $('#grAsk').setAttribute('aria-pressed',grm==='ask');$('#grBe').setAttribute('aria-pressed',grm==='be');
+  $('#grTask').textContent=grm==='ask'
+    ?'You are a TikTok blogger and Grandma Lena is your guest. Ask her questions with “Did you use to…?”. React to her answers with the buttons.'
+    :'Now you are Grandma Lena. Answer with “I used to…” and make up funny details. Nothing has to be true!';
+  $('#grTopics').innerHTML=GT.map(function(t,i){return '<button class="chipb" data-i="'+i+'" aria-pressed="'+(i===grt)+'">'+t.k+'</button>'}).join('');
+  var h;
+  if(grt<0){h='<p class="small">Choose a topic.</p>'}
+  else if(grm==='ask'){h='<p class="small">Ask Grandma:</p><ul class="hints">'+GT[grt].q.map(function(q){return '<li>'+q+'</li>'}).join('')+'</ul><p class="small">Or ask your own question.</p>'}
+  else{h='<p class="small">Ideas for Grandma:</p><div class="ideas">'+GT[grt].a.map(function(a){return '<span class="idea">'+a+'</span>'}).join('')+'</div><p class="small">Start with: “I used to…”</p>'}
+  $('#grHint').innerHTML=h;
+}
+function grInit(){
+  ['really','noway','haha','day','story','start'].forEach(function(k){var i=new Image();i.src='img/'+REACT[k].img+'.jpg'});
+  grRender();
+}
+$('#reacts').addEventListener('click',function(e){var b=e.target.closest('.react');if(b)grShow(b.dataset.r)});
+$('#grAsk').addEventListener('click',function(){grm='ask';grRender()});
+$('#grBe').addEventListener('click',function(){grm='be';grRender()});
+$('#grTopics').addEventListener('click',function(e){var b=e.target.closest('.chipb');if(!b)return;grt=+b.dataset.i;grRender()});
+
+/* ---------- start ---------- */
+function start(d){
+  renderPair();gReset();grInit();vReset();
+  showTab(location.hash.slice(1)||(d&&d.tab)||'verbs');
+}
+try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot){window.claude.hot.snapshot(function(){return {tab:location.hash.slice(1)||'verbs'}})}}catch(e){}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready){window.claude.hot.ready(start)}
+else{start((window.claude&&window.claude.hot&&window.claude.hot.data)||{})}
+})();
+</script>
+</body>
+</html>
